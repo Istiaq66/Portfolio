@@ -16,6 +16,9 @@ function toggleMobileMenu() {
     document.querySelector('.mobile-menu-btn').setAttribute('aria-expanded', isOpen);
     document.body.classList.toggle('no-scroll', isOpen);
 }
+// Wired here instead of inline onclick="" so the Content-Security-Policy can forbid inline scripts
+document.querySelectorAll('.mobile-menu-btn, .mobile-menu-close, .mobile-menu-links a')
+    .forEach(el => el.addEventListener('click', toggleMobileMenu));
 
 // Custom Cursor (mouse/trackpad devices only)
 if (window.matchMedia('(hover: hover) and (pointer: fine)').matches && !prefersReducedMotion) {
@@ -207,7 +210,10 @@ function showNotification(message, type = 'info') {
 
 (function loadEmailJS() {
     const script = document.createElement('script');
-    script.src = "https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js";
+    // Exact version + Subresource Integrity: a changed or tampered CDN file is refused, not run
+    script.src = "https://cdn.jsdelivr.net/npm/emailjs-com@3.2.0/dist/email.min.js";
+    script.integrity = "sha384-91xU8aqqhiXDWyGdT9UafmQiFFtK+Utp9IXVnNe5jYTL+8mM2WowIPQT3GWFJUdY";
+    script.crossOrigin = "anonymous";
     script.onload = () => {
         // Initialize EmailJS after SDK is loaded
         emailjs.init("esldnNNnjd2oMImcZ");
@@ -227,6 +233,13 @@ document.getElementById('contact-form').addEventListener('submit', async functio
     const name = formData.get('user_name');
     const userEmail = formData.get('user_email');
     const subject = formData.get('user_subject');
+
+    // Honeypot: people never see this field, spam bots fill it. Pretend success, send nothing.
+    if (formData.get('website')) {
+        showNotification('Thank you for your message! I\'ll get back to you soon. 🚀', 'success');
+        this.reset();
+        return;
+    }
 
     // Simple validation
     if (!name || !userEmail || !subject) {

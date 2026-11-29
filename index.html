@@ -4,15 +4,67 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Istiaq Ahmed - Flutter Developer & Software Engineer</title>
+    <!--=============== SECURITY ===============-->
+    <!-- GitHub Pages can't send custom headers, so the policy is set here.
+         Add a host below before loading anything new from it. -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' https://api.github.com https://codeforces.com https://api.emailjs.com; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+
+    <!--=============== SEO ===============-->
+    <title>Istiaq Ahmed | Flutter Developer &amp; Software Engineer</title>
     <meta name="description"
-        content="Istiaq Ahmed — Flutter Developer & Software Engineer at Greentech Apps Foundation. Mobile apps, projects, career and contact.">
+        content="Istiaq Ahmed is a Flutter developer and software engineer at Greentech Apps Foundation, building Islamic and productivity apps with Flutter, Dart and Firebase. See projects, career and contact details.">
+    <meta name="author" content="Istiaq Ahmed">
+    <meta name="robots" content="index, follow, max-image-preview:large">
+    <link rel="canonical" href="https://istiaq66.github.io/Portfolio/">
     <meta name="theme-color" content="#0a0a0f">
-    <meta property="og:type" content="website">
-    <meta property="og:title" content="Istiaq Ahmed - Flutter Developer & Software Engineer">
+
+    <!-- Open Graph (LinkedIn, Facebook, WhatsApp, Slack previews) -->
+    <meta property="og:type" content="profile">
+    <meta property="og:site_name" content="Istiaq Ahmed">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Istiaq Ahmed | Flutter Developer &amp; Software Engineer">
     <meta property="og:description"
-        content="Flutter Developer crafting mobile experiences and Islamic applications that serve millions worldwide.">
+        content="Flutter developer building Islamic and productivity apps used by millions. Projects, career and contact.">
     <meta property="og:url" content="https://istiaq66.github.io/Portfolio/">
+    <meta property="og:image" content="https://istiaq66.github.io/Portfolio/assets/img/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Istiaq Ahmed, Flutter Developer and Software Engineer, next to a screen from the Subh-warrior app">
+    <meta property="profile:first_name" content="Istiaq">
+    <meta property="profile:last_name" content="Ahmed">
+
+    <!-- X / Twitter -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Istiaq Ahmed | Flutter Developer &amp; Software Engineer">
+    <meta name="twitter:description"
+        content="Flutter developer building Islamic and productivity apps used by millions.">
+    <meta name="twitter:image" content="https://istiaq66.github.io/Portfolio/assets/img/og-image.png">
+
+    <!-- Structured data: tells Google who this page is about -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        "url": "https://istiaq66.github.io/Portfolio/",
+        "name": "Istiaq Ahmed | Flutter Developer & Software Engineer",
+        "mainEntity": {
+            "@type": "Person",
+            "name": "Istiaq Ahmed",
+            "jobTitle": "Software Engineer (Flutter)",
+            "worksFor": { "@type": "Organization", "name": "Greentech Apps Foundation" },
+            "alumniOf": { "@type": "CollegeOrUniversity", "name": "International Islamic University Chittagong" },
+            "address": { "@type": "PostalAddress", "addressLocality": "Chattogram", "addressCountry": "BD" },
+            "image": "https://istiaq66.github.io/Portfolio/assets/img/og-image.png",
+            "url": "https://istiaq66.github.io/Portfolio/",
+            "knowsAbout": ["Flutter", "Dart", "Firebase", "Mobile App Development", "Android", "iOS", "CI/CD"],
+            "sameAs": [
+                "https://github.com/Istiaq66",
+                "https://www.linkedin.com/in/istiaq-ahmed-7772641a9"
+            ]
+        }
+    }
+    </script>
     <!--=============== FONTS ===============-->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -21,11 +73,13 @@
     <!--=============== CSS ===============-->
     <link rel="stylesheet" href="assets/css/styles.css" />
     <!--=============== FAVICON ===============-->
-    <link rel="shortcut icon" href="assets/img/favicon.png" type="image/x-icon" />
-    <link rel="icon" href="assets/img/favicon.ico" type="image/x-icon">
+    <link rel="icon" href="assets/img/favicon.ico" sizes="any">
+    <link rel="icon" href="assets/img/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" href="assets/img/favicon.png">
 
     <!--=============== REMIXICONS ===============-->
-    <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@2.5.0/fonts/remixicon.css" rel="stylesheet"
+        integrity="sha384-BqpAEqsaNwJGhbBseB3FJGMgCHCuNgcqQgOgNpxQZaY7efbx6EWfYrJFA1bGpGA9" crossorigin="anonymous" />
 </head>
 
 <body>
@@ -52,20 +106,20 @@
                 <li><a href="#projects">Projects</a></li>
                 <li><a href="#contact">Contact</a></li>
             </ul>
-            <button class="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open menu"
+            <button class="mobile-menu-btn" aria-label="Open menu"
                 aria-controls="mobile-menu" aria-expanded="false">☰</button>
         </div>
     </nav>
 
     <!-- Mobile Menu -->
     <div class="mobile-menu" id="mobile-menu">
-        <button class="mobile-menu-close" onclick="toggleMobileMenu()" aria-label="Close menu">×</button>
+        <button class="mobile-menu-close" aria-label="Close menu">×</button>
         <div class="mobile-menu-links">
-            <a href="#home" onclick="toggleMobileMenu()">Home</a>
-            <a href="#timeline" onclick="toggleMobileMenu()">Career</a>
-            <a href="#skills" onclick="toggleMobileMenu()">Skills</a>
-            <a href="#projects" onclick="toggleMobileMenu()">Projects</a>
-            <a href="#contact" onclick="toggleMobileMenu()">Contact</a>
+            <a href="#home">Home</a>
+            <a href="#timeline">Career</a>
+            <a href="#skills">Skills</a>
+            <a href="#projects">Projects</a>
+            <a href="#contact">Contact</a>
         </div>
     </div>
 
@@ -445,10 +499,10 @@
                             <span class="tech-tag">UI/UX</span>
                         </div>
                         <div class="project-links">
-                            <a href="https://github.com/Istiaq66/subhwarrior" target="_blank" rel="noopener"
-                                class="project-link">GitHub →</a>
                             <a href="https://play.google.com/store/apps/details?id=com.subhwarrior.app" target="_blank"
                                 rel="noopener" class="project-link">Live Demo →</a>
+                            <a href="https://subh-warrior.web.app" target="_blank" rel="noopener"
+                                class="project-link">Website →</a>
                         </div>
                     </div>
                 </div>
@@ -498,8 +552,6 @@
                             <span class="tech-tag">Health &amp; Pedometer</span>
                         </div>
                         <div class="project-links">
-                            <a href="https://github.com/Istiaq66/fitnesspal_user" target="_blank" rel="noopener"
-                                class="project-link">GitHub →</a>
                             <a href="https://github.com/Istiaq66/fitnesspal_user/releases/download/v8/app-release.apk"
                                 target="_blank" rel="noopener" class="project-link">Live Demo →</a>
                         </div>
@@ -532,8 +584,6 @@
                             <span class="tech-tag">GitHub Actions</span>
                         </div>
                         <div class="project-links">
-                            <a href="https://github.com/Istiaq66/hex_stack_sort" target="_blank" rel="noopener"
-                                class="project-link">GitHub →</a>
                             <a href="https://play.google.com/store/apps/details?id=com.istech.hexstacksort"
                                 target="_blank" rel="noopener" class="project-link">Live Demo →</a>
                             <a href="https://istiaq66.github.io/hex-stack-sort/" target="_blank" rel="noopener"
@@ -594,6 +644,9 @@
                             examples</span>
                     </button>
                     <div class="project-content">
+                        <a href="https://www.agensi.io/skills/playstore-screenshots" target="_blank" rel="noopener"
+                            class="project-badge"><i class="ri-checkbox-circle-line" aria-hidden="true"></i> Published
+                            on Agensi</a>
                         <h3 class="project-title">Play Store Screenshots</h3>
                         <p class="project-description">
                             Claude Code skill: ask for "Play Store screenshots" and it drives the Android emulator
@@ -609,8 +662,8 @@
                             <span class="tech-tag">Bash</span>
                         </div>
                         <div class="project-links">
-                            <a href="https://github.com/Istiaq66/playstore-screenshots" target="_blank"
-                                rel="noopener" class="project-link">GitHub →</a>
+                            <a href="https://www.agensi.io/skills/playstore-screenshots" target="_blank"
+                                rel="noopener" class="project-link">Live Demo →</a>
                         </div>
                     </div>
                 </div>
@@ -723,8 +776,6 @@
                         <li><i class="ri-calendar-check-line" aria-hidden="true"></i> Solving on Codeforces since 2021
                         </li>
                     </ul>
-                    <a href="https://codeforces.com/profile/C191051" target="_blank" rel="noopener"
-                        class="project-link">Codeforces profile →</a>
                 </div>
 
                 <div class="activity-card fade-in">
@@ -831,26 +882,32 @@
                     <form class="contact-form" id="contact-form">
                         <div class="form-group">
                             <label class="form-label" for="user_name">Full Name</label>
-                            <input type="text" id="user_name" name="user_name" autocomplete="name" required placeholder="Enter your full name..."
+                            <input type="text" id="user_name" name="user_name" autocomplete="name" required maxlength="100" placeholder="Enter your full name..."
                                 class="form-input" />
                         </div>
 
                         <div class="form-group">
                             <label class="form-label" for="user_email">Email Address</label>
-                            <input type="email" id="user_email" name="user_email" autocomplete="email" required placeholder="Enter your email address..."
+                            <input type="email" id="user_email" name="user_email" autocomplete="email" required maxlength="254" placeholder="Enter your email address..."
                                 class="form-input" />
                         </div>
 
                         <div class="form-group">
                             <label class="form-label" for="user_subject">Project Subject</label>
-                            <input type="text" id="user_subject" name="user_subject" required placeholder="What's your project about..."
+                            <input type="text" id="user_subject" name="user_subject" required maxlength="150" placeholder="What's your project about..."
                                 class="form-input" />
                         </div>
 
                         <div class="form-group">
                             <label class="form-label" for="user_project">Project Details</label>
-                            <textarea id="user_project" name="user_project" placeholder="Tell me about your project..."
+                            <textarea id="user_project" name="user_project" maxlength="5000" placeholder="Tell me about your project..."
                                 class="form-textarea" rows="4"></textarea>
+                        </div>
+
+                        <!-- Honeypot: hidden from people, bots fill it and main.js drops the message -->
+                        <div class="sr-only" aria-hidden="true">
+                            <label for="website">Leave this field empty</label>
+                            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off" />
                         </div>
 
                         <button type="submit" class="form-submit-btn">
