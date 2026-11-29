@@ -2,7 +2,7 @@
 
 Personal portfolio site for **Istiaq Ahmed**, Flutter Developer & Software Engineer. Single-page static site with custom cursor, particle background, animated timeline, and project showcase.
 
-🔗 **Live:** <https://istiaq66.github.io/Portfolio/>
+🔗 **Live:** <https://istiaq66.netlify.app/>
 
 ## Sections
 
