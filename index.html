@@ -507,23 +507,35 @@
                 </div>
 
                 <div class="project-card fade-in">
-                    <div class="project-image">🔨</div>
+                    <!-- Plain variant: one wide image without browser chrome -->
+                    <button type="button" class="project-image project-shots project-shots--web project-shots--plain"
+                        style="--shots-bg: #2a1f5c" aria-label="View Hex Stack Sort feature graphic">
+                        <img src="assets/img/projects/hex-stack-sort/feature-graphic-thumb.webp"
+                            data-full="assets/img/projects/hex-stack-sort/feature-graphic.webp"
+                            alt="Hex Stack Sort feature graphic: stacked hex tiles with the tagline Stack. Merge. Clear!"
+                            width="720" height="352" loading="lazy" decoding="async">
+                        <span class="project-shots-hint"><i class="ri-zoom-in-line" aria-hidden="true"></i> View
+                            graphic</span>
+                    </button>
                     <div class="project-content">
-                        <h3 class="project-title">Bidding Marketplace</h3>
+                        <h3 class="project-title">Hex Stack Sort</h3>
                         <p class="project-description">
-                            Cross-platform auction app where users list items, place real-time bids,
-                            manage watchlists, and track auction and bid history.
+                            Casual hex-tile sort puzzle: place stacks, merge matching colors and clear 10 of a kind.
+                            Endless levels, daily rewards, achievements and leaderboards. Pure-Dart game rules with
+                            unit tests, and a CI pipeline that builds, launch-checks and ships it to Google Play.
                         </p>
                         <div class="project-tech">
                             <span class="tech-tag">Flutter</span>
-                            <span class="tech-tag">Provider</span>
-                            <span class="tech-tag">Firebase</span>
-                            <span class="tech-tag">Firestore</span>
-                            <span class="tech-tag">Supabase</span>
+                            <span class="tech-tag">Flame</span>
+                            <span class="tech-tag">AdMob</span>
+                            <span class="tech-tag">Play Games Services</span>
+                            <span class="tech-tag">GitHub Actions</span>
                         </div>
                         <div class="project-links">
-                            <a href="https://github.com/Istiaq66/Bidding-Marketplace" target="_blank" rel="noopener"
-                                class="project-link">Source Code →</a>
+                            <a href="https://github.com/Istiaq66/hex_stack_sort" target="_blank" rel="noopener"
+                                class="project-link">GitHub →</a>
+                            <a href="https://istiaq66.github.io/hex-stack-sort/" target="_blank" rel="noopener"
+                                class="project-link">Website →</a>
                         </div>
                     </div>
                 </div>
@@ -648,7 +660,7 @@
                 <div class="ship-fact fade-in">
                     <div class="ship-fact-number" id="release-count">38</div>
                     <div class="ship-fact-label">Automated releases</div>
-                    <p>Built, signed and published by CI across Subh-warrior and BidPlace.</p>
+                    <p>Built, signed and published by CI across Subh-warrior and Hex Stack Sort.</p>
                 </div>
                 <div class="ship-fact fade-in">
                     <div class="ship-fact-number"><i class="ri-google-play-line" aria-hidden="true"></i></div>
@@ -667,8 +679,8 @@
             <div class="ship-links fade-in">
                 <a href="https://github.com/Istiaq66/subhwarrior/blob/master/.github/workflows/ci.yml" target="_blank"
                     rel="noopener" class="project-link">Subh-warrior pipeline →</a>
-                <a href="https://github.com/Istiaq66/Bidding-Marketplace/blob/main/.github/workflows/ci.yml"
-                    target="_blank" rel="noopener" class="project-link">BidPlace pipeline →</a>
+                <a href="https://github.com/Istiaq66/hex_stack_sort/blob/master/.github/workflows/release.yml"
+                    target="_blank" rel="noopener" class="project-link">Hex Stack Sort pipeline →</a>
             </div>
         </div>
     </section>
@@ -729,9 +741,9 @@
                             <span class="repo-meta"><span class="repo-lang" style="--lang: #00B4AB"></span>Dart<span
                                     class="repo-updated"></span></span>
                         </li>
-                        <li class="repo-item" data-repo="Bidding-Marketplace">
-                            <a href="https://github.com/Istiaq66/Bidding-Marketplace" target="_blank" rel="noopener">Bidding-Marketplace</a>
-                            <p>Real-time auction app with live bidding and CI releases</p>
+                        <li class="repo-item" data-repo="hex_stack_sort">
+                            <a href="https://github.com/Istiaq66/hex_stack_sort" target="_blank" rel="noopener">hex_stack_sort</a>
+                            <p>Flame hex-sort puzzle game with automated Play releases</p>
                             <span class="repo-meta"><span class="repo-lang" style="--lang: #00B4AB"></span>Dart<span
                                     class="repo-updated"></span></span>
                         </li>

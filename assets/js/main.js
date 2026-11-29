@@ -629,7 +629,7 @@ function loadLiveActivity() {
 
 function loadReleaseCount() {
     cached('gh-releases', async () => {
-        const lists = await Promise.all(['subhwarrior', 'Bidding-Marketplace'].map(repo =>
+        const lists = await Promise.all(['subhwarrior', 'hex_stack_sort'].map(repo =>
             getJSON(`https://api.github.com/repos/Istiaq66/${repo}/releases?per_page=100`)));
         return lists.reduce((total, list) => total + list.length, 0);
     }).then(count => setLiveNumber('release-count', count))
