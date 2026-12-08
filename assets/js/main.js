@@ -313,6 +313,33 @@ document.querySelectorAll('.timeline-item').forEach(item => {
     });
 });
 
+// Years of experience, worked out from the Career Journey dates ("Dec 2023 - Mar 2024", "Dec 2024 - Present").
+// Overlapping roles count once, and the gap between jobs doesn't count.
+// Runs before the counter animation below, which reads the number from the text.
+(function setExperienceYears() {
+    const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    const now = new Date();
+    const toIndex = (text) => {
+        if (/present/i.test(text)) return now.getFullYear() * 12 + now.getMonth();
+        const match = text.trim().match(/^([a-z]{3})[a-z]*\s+(\d{4})$/i);
+        const month = match && MONTHS.indexOf(match[1].toLowerCase());
+        return match && month >= 0 ? Number(match[2]) * 12 + month : null;
+    };
+
+    const workedMonths = new Set();
+    document.querySelectorAll('.timeline-date').forEach(el => {
+        const [from, to] = el.textContent.split(/\s+[-–]\s+/).map(toIndex);
+        if (from == null || to == null) return;
+        for (let m = from; m <= to; m++) workedMonths.add(m);
+    });
+
+    const years = Math.floor(workedMonths.size / 12);
+    if (years < 1) return; // keep the number written in the HTML
+    document.querySelectorAll('[data-stat="experience-years"]').forEach(el => {
+        el.textContent = `${years}+`;
+    });
+})();
+
 // Animate stats on scroll
 const statsObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
