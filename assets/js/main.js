@@ -387,77 +387,278 @@ function animateCounter(element, start, end, duration, hasPlus = false, hasPerce
     window.requestAnimationFrame(step);
 }
 
-// Screenshot Lightbox
+// Project screenshots: scrub on the card, then a full-screen viewer
+// that grows out of the card image and flies back into it on close.
 const lightbox = document.getElementById('lightbox');
-const lightboxImg = lightbox.querySelector('.lightbox-img');
-const lightboxCaption = lightbox.querySelector('.lightbox-caption');
-let gallery = [];
-let galleryIndex = 0;
+const lbTrack = lightbox.querySelector('.lightbox-track');
+const lbThumbs = lightbox.querySelector('.lightbox-thumbs');
+const lbCaption = lightbox.querySelector('.lightbox-caption');
+const lbCounter = lightbox.querySelector('.lightbox-counter');
+const lbTitle = lightbox.querySelector('.lightbox-title');
+const lbPrev = lightbox.querySelector('.lightbox-prev');
+const lbNext = lightbox.querySelector('.lightbox-next');
+const FLY = { duration: 460, easing: 'cubic-bezier(0.2, 0.9, 0.2, 1)' };
+
+let lbSource = null;   // the card's .project-shots button
+let lbImages = [];     // the card's <img> elements, in order
+let lbSlides = [];     // the <img> elements inside the viewer
+let lbIndex = 0;
+let lbClosing = false;
 let lastFocused = null;
 
-function showSlide(index) {
-    galleryIndex = (index + gallery.length) % gallery.length;
-    const shot = gallery[galleryIndex];
-    lightboxImg.src = shot.dataset.full || shot.src;
-    lightboxImg.alt = shot.alt;
-    lightboxCaption.textContent = `${shot.alt} (${galleryIndex + 1}/${gallery.length})`;
+// Card: moving the mouse across a wide card scrubs through its screens
+document.querySelectorAll('.project-shots--web').forEach(shots => {
+    const images = [...shots.querySelectorAll('img')];
+    if (images.length < 2) return;
+    shots.classList.add('is-scrubbable');
+    const bar = document.createElement('span');
+    bar.className = 'project-shots-segments';
+    bar.setAttribute('aria-hidden', 'true');
+    bar.append(...images.map(() => document.createElement('span')));
+    shots.append(bar);
+
+    const show = (i) => {
+        shots.dataset.active = i;
+        images.forEach((img, n) => img.classList.toggle('is-active', n === i));
+        [...bar.children].forEach((seg, n) => seg.classList.toggle('is-active', n === i));
+    };
+    show(0);
+    shots.showShot = show; // the viewer calls this on close, so the card shows the screen you were on
+    shots.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const rect = shots.getBoundingClientRect();
+        const i = Math.min(images.length - 1, Math.floor((e.clientX - rect.left) / rect.width * images.length));
+        if (String(i) !== shots.dataset.active) show(i);
+    });
+    shots.addEventListener('pointerleave', () => show(0));
+});
+
+// The card image a slide belongs to, if it's showing on the card right now
+function visibleCardImage(index) {
+    const img = lbImages[index];
+    if (!img || !lbSource) return null;
+    if (getComputedStyle(img).display === 'none') return null;
+    if (lbSource.classList.contains('is-scrubbable') && !img.classList.contains('is-active')) return null;
+    const rect = img.getBoundingClientRect();
+    const inView = rect.bottom > 0 && rect.top < window.innerHeight && rect.width > 0;
+    return inView ? img : null;
 }
 
-function openLightbox(images, index = 0) {
-    gallery = images;
-    lastFocused = document.activeElement;
-    showSlide(index);
-    lightbox.hidden = false;
-    lightbox.querySelectorAll('.lightbox-nav').forEach(btn => {
-        btn.style.visibility = gallery.length > 1 ? 'visible' : 'hidden';
+// Animate `el` from the rect of `from` to where it sits now (or back again)
+function fly(el, from, reverse = false) {
+    const a = from.getBoundingClientRect();
+    const b = el.getBoundingClientRect();
+    if (!a.width || !b.width) return null;
+    const start = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
+    const frames = [{ transform: start, borderRadius: '14px' }, { transform: 'none' }];
+    return el.animate(reverse ? frames.reverse() : frames, { ...FLY, fill: reverse ? 'forwards' : 'none' });
+}
+
+function updateLightbox() {
+    const total = lbSlides.length;
+    lbCounter.textContent = `${lbIndex + 1} / ${total}`;
+    lbCaption.textContent = lbImages[lbIndex]?.alt || '';
+    lbPrev.disabled = lbIndex === 0;
+    lbNext.disabled = lbIndex === total - 1;
+    [...lbThumbs.children].forEach((thumb, n) => {
+        const active = n === lbIndex;
+        thumb.classList.toggle('is-active', active);
+        thumb.setAttribute('aria-current', active ? 'true' : 'false');
+        if (active) thumb.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
     });
-    requestAnimationFrame(() => lightbox.classList.add('open'));
+}
+
+// Size every screenshot to fit its slide. Explicit sizes keep it steady when the
+// full-resolution image replaces the thumbnail, and give the fly animation a real target.
+function layoutSlides() {
+    lbSlides.forEach(img => {
+        const slide = img.parentElement;
+        const style = getComputedStyle(slide);
+        const boxW = slide.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const boxH = slide.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+        const ratio = img.width / img.height || 16 / 9;
+        const w = Math.min(boxW, boxH * ratio);
+        img.style.width = `${Math.round(w)}px`;
+        img.style.height = `${Math.round(w / ratio)}px`;
+    });
+}
+
+function goTo(index, smooth = !prefersReducedMotion) {
+    lbIndex = Math.max(0, Math.min(lbSlides.length - 1, index));
+    lbTrack.scrollTo({ left: lbIndex * lbTrack.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
+    updateLightbox();
+}
+
+function buildLightbox() {
+    lbTrack.replaceChildren();
+    lbThumbs.replaceChildren();
+    lbSlides = lbImages.map((img, n) => {
+        const slide = document.createElement('figure');
+        slide.className = 'lightbox-slide';
+        const full = document.createElement('img');
+        // Same size attributes as the card image, so the layout is known before it loads
+        full.width = img.naturalWidth || img.width;
+        full.height = img.naturalHeight || img.height;
+        full.alt = img.alt;
+        full.decoding = 'async';
+        // Show the card's thumbnail straight away, then swap in the full image once it's ready
+        full.src = img.currentSrc || img.src;
+        if (img.dataset.full) {
+            const hi = new Image();
+            hi.onload = () => { full.src = hi.src; };
+            hi.src = img.dataset.full;
+        }
+        slide.append(full);
+        lbTrack.append(slide);
+
+        const thumb = document.createElement('button');
+        thumb.type = 'button';
+        thumb.className = 'lightbox-thumb';
+        thumb.setAttribute('aria-label', `Screenshot ${n + 1}: ${img.alt}`);
+        const t = document.createElement('img');
+        t.src = img.currentSrc || img.src;
+        t.alt = '';
+        thumb.append(t);
+        thumb.addEventListener('click', () => goTo(n));
+        lbThumbs.append(thumb);
+        return full;
+    });
+    lightbox.classList.toggle('is-single', lbSlides.length < 2);
+}
+
+function openLightbox(shots, index = 0) {
+    lbSource = shots;
+    lbImages = [...shots.querySelectorAll('img')];
+    lbIndex = index;
+    lbClosing = false;
+    lastFocused = document.activeElement;
+
+    const tint = getComputedStyle(shots).getPropertyValue('--shots-bg').trim();
+    lightbox.style.setProperty('--lb-tint', tint || '#8b5cf6');
+    lbTitle.textContent = shots.closest('.project-card')?.querySelector('.project-title')?.textContent || '';
+    buildLightbox();
+
+    lightbox.hidden = false;
     document.body.classList.add('no-scroll');
-    lightbox.querySelector('.lightbox-close').focus();
+    layoutSlides();
+    goTo(index, false);
+    requestAnimationFrame(() => lightbox.classList.add('open'));
+    lightbox.querySelector('.lightbox-close').focus({ preventScroll: true });
+
+    const from = visibleCardImage(index);
+    if (from && !prefersReducedMotion) {
+        from.classList.add('is-flying');
+        const anim = fly(lbSlides[index], from);
+        const done = () => from.classList.remove('is-flying');
+        if (anim) anim.onfinish = anim.oncancel = done; else done();
+    }
 }
 
 function closeLightbox() {
+    if (lbClosing || lightbox.hidden) return;
+    lbClosing = true;
+    const slide = lbSlides[lbIndex];
+    lbSource?.showShot?.(lbIndex);
+    const to = visibleCardImage(lbIndex);
     lightbox.classList.remove('open');
     document.body.classList.remove('no-scroll');
-    setTimeout(() => {
+
+    const finish = () => {
         lightbox.hidden = true;
-    }, 250);
-    if (lastFocused) lastFocused.focus();
+        lightbox.classList.remove('is-dragging');
+        lightbox.style.removeProperty('--lb-drag');
+        lbImages.forEach(img => img.classList.remove('is-flying'));
+        lbTrack.replaceChildren();
+        lbThumbs.replaceChildren();
+        if (lastFocused) lastFocused.focus({ preventScroll: true });
+    };
+
+    if (prefersReducedMotion || !slide) return setTimeout(finish, 200);
+    if (to) {
+        to.classList.add('is-flying');
+        slide.style.transform = '';
+        const anim = fly(slide, to, true);
+        if (anim) { anim.onfinish = finish; return; }
+    }
+    slide.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(0.92)' }], { duration: 220, fill: 'forwards' })
+        .onfinish = finish;
 }
 
 document.querySelectorAll('.project-shots').forEach(shots => {
     shots.addEventListener('click', (e) => {
         const images = [...shots.querySelectorAll('img')];
+        const active = Number(shots.dataset.active);
         const clicked = images.indexOf(e.target);
-        openLightbox(images, clicked > -1 ? clicked : 0);
+        openLightbox(shots, Number.isInteger(active) ? active : Math.max(0, clicked));
     });
 });
 
 lightbox.querySelector('.lightbox-close').addEventListener('click', closeLightbox);
-lightbox.querySelector('.lightbox-prev').addEventListener('click', () => showSlide(galleryIndex - 1));
-lightbox.querySelector('.lightbox-next').addEventListener('click', () => showSlide(galleryIndex + 1));
+lbPrev.addEventListener('click', () => goTo(lbIndex - 1));
+lbNext.addEventListener('click', () => goTo(lbIndex + 1));
+// Click the empty space around a screenshot to close
 lightbox.addEventListener('click', (e) => {
-    if (e.target === lightbox || e.target.classList.contains('lightbox-figure')) closeLightbox();
+    if (e.target.classList.contains('lightbox-slide') || e.target === lightbox) closeLightbox();
 });
 
-// Swipe between screenshots on touch devices
-let touchStartX = null;
-lightbox.addEventListener('touchstart', (e) => {
-    touchStartX = e.touches[0].clientX;
+// Native swipe: the track scroll-snaps, so just follow where it lands
+let scrollTimer = null;
+lbTrack.addEventListener('scroll', () => {
+    clearTimeout(scrollTimer);
+    scrollTimer = setTimeout(() => {
+        const i = Math.round(lbTrack.scrollLeft / lbTrack.clientWidth);
+        if (i !== lbIndex && !lbClosing) { lbIndex = i; updateLightbox(); }
+    }, 60);
 }, { passive: true });
-lightbox.addEventListener('touchend', (e) => {
-    if (touchStartX === null) return;
-    const deltaX = e.changedTouches[0].clientX - touchStartX;
-    if (Math.abs(deltaX) > 50) showSlide(galleryIndex + (deltaX < 0 ? 1 : -1));
-    touchStartX = null;
+window.addEventListener('resize', () => {
+    if (lightbox.hidden) return;
+    layoutSlides();
+    goTo(lbIndex, false);
+});
+
+// Phones: drag a screenshot down to close it
+let drag = null;
+lbTrack.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) return;
+    drag = { x: e.touches[0].clientX, y: e.touches[0].clientY, dy: 0, vertical: null };
+}, { passive: true });
+lbTrack.addEventListener('touchmove', (e) => {
+    if (!drag) return;
+    const dx = e.touches[0].clientX - drag.x;
+    drag.dy = e.touches[0].clientY - drag.y;
+    if (drag.vertical === null && Math.hypot(dx, drag.dy) > 10) drag.vertical = Math.abs(drag.dy) > Math.abs(dx);
+    if (!drag.vertical) return;
+    const dy = Math.max(0, drag.dy);
+    lightbox.classList.add('is-dragging');
+    lightbox.style.setProperty('--lb-drag', Math.min(dy / 300, 1));
+    lbSlides[lbIndex].style.transform = `translateY(${dy}px) scale(${1 - Math.min(dy / 1500, 0.15)})`;
+}, { passive: true });
+lbTrack.addEventListener('touchend', () => {
+    if (!drag) return;
+    const shouldClose = drag.vertical && drag.dy > 110;
+    drag = null;
+    lightbox.classList.remove('is-dragging');
+    if (shouldClose) return closeLightbox();
+    lightbox.style.removeProperty('--lb-drag');
+    lbSlides[lbIndex].style.transform = '';
 });
 
 // Keyboard Navigation
 document.addEventListener('keydown', (e) => {
     if (!lightbox.hidden) {
         if (e.key === 'Escape') closeLightbox();
-        if (e.key === 'ArrowRight') showSlide(galleryIndex + 1);
-        if (e.key === 'ArrowLeft') showSlide(galleryIndex - 1);
+        if (e.key === 'ArrowRight') goTo(lbIndex + 1);
+        if (e.key === 'ArrowLeft') goTo(lbIndex - 1);
+        if (e.key === 'Home') goTo(0);
+        if (e.key === 'End') goTo(lbSlides.length - 1);
+        if (e.key === 'Tab') {
+            // keep focus inside the viewer while it's open
+            const focusable = [...lightbox.querySelectorAll('button:not([disabled])')]
+                .filter(el => el.offsetParent !== null);
+            const first = focusable[0], last = focusable[focusable.length - 1];
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+        }
         return;
     }
     if (e.key === 'Escape') {

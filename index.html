@@ -974,17 +974,25 @@
     </footer>
 
     <!-- Screenshot Lightbox -->
+    <!-- main.js fills the slides and thumbnails when a project's screens are opened -->
     <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Project screenshots" hidden>
-        <button type="button" class="lightbox-close" aria-label="Close"><i class="ri-close-line"
-                aria-hidden="true"></i></button>
-        <button type="button" class="lightbox-nav lightbox-prev" aria-label="Previous screenshot"><i
-                class="ri-arrow-left-s-line" aria-hidden="true"></i></button>
-        <figure class="lightbox-figure">
-            <img class="lightbox-img" src="" alt="">
-            <figcaption class="lightbox-caption"></figcaption>
-        </figure>
-        <button type="button" class="lightbox-nav lightbox-next" aria-label="Next screenshot"><i
-                class="ri-arrow-right-s-line" aria-hidden="true"></i></button>
+        <div class="lightbox-bar">
+            <div class="lightbox-heading">
+                <span class="lightbox-title"></span>
+                <span class="lightbox-counter" aria-live="polite"></span>
+            </div>
+            <button type="button" class="lightbox-btn lightbox-close" aria-label="Close"><i class="ri-close-line"
+                    aria-hidden="true"></i></button>
+        </div>
+        <div class="lightbox-stage">
+            <button type="button" class="lightbox-btn lightbox-nav lightbox-prev" aria-label="Previous screenshot"><i
+                    class="ri-arrow-left-s-line" aria-hidden="true"></i></button>
+            <div class="lightbox-track"></div>
+            <button type="button" class="lightbox-btn lightbox-nav lightbox-next" aria-label="Next screenshot"><i
+                    class="ri-arrow-right-s-line" aria-hidden="true"></i></button>
+        </div>
+        <p class="lightbox-caption"></p>
+        <div class="lightbox-thumbs"></div>
     </div>
 
     <!--=============== MAIN JS ===============-->

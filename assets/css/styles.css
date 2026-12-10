@@ -1125,8 +1125,52 @@ nav.scrolled {
     display: none;
 }
 
-.project-card:hover .project-shots--web img:nth-of-type(1) {
+.project-card:hover .project-shots--web img {
     transform: translateX(-50%) translateY(-8px);
+}
+
+/* Wide cards with several screens: all stacked, the active one shows.
+   main.js sets .is-active as the mouse moves across the card. */
+.project-shots.project-shots--web.is-scrubbable img {
+    display: block;
+    opacity: 0;
+    transition: transform 0.4s ease, opacity 0.25s ease;
+}
+
+.project-shots.is-scrubbable img.is-active {
+    opacity: 1;
+}
+
+.project-shots-segments {
+    position: absolute;
+    left: 7%;
+    right: 7%;
+    bottom: 0.6rem;
+    z-index: 4;
+    display: flex;
+    gap: 4px;
+    pointer-events: none;
+}
+
+.project-shots-segments span {
+    flex: 1;
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.25);
+    transition: background 0.25s ease;
+}
+
+.project-shots-segments span.is-active {
+    background: rgba(255, 255, 255, 0.95);
+}
+
+.project-shots.is-scrubbable .project-shots-hint {
+    bottom: 1.3rem;
+}
+
+/* The card image hides while its copy flies to or from the viewer */
+.project-shots img.is-flying {
+    visibility: hidden;
 }
 
 .project-card:hover .project-shots--web::before {
@@ -1510,84 +1554,261 @@ a.contact-method-detail:hover {
     transform: translateY(-3px);
 }
 
-/* Lightbox */
+/* Screenshot viewer */
 .lightbox {
+    --lb-tint: #8b5cf6;
+    --lb-drag: 0;
     position: fixed;
     inset: 0;
     z-index: 10001;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem;
-    padding: 1rem;
-    background: rgba(5, 5, 10, 0.92);
-    -webkit-backdrop-filter: blur(20px);
-    backdrop-filter: blur(20px);
-    opacity: 0;
-    transition: opacity 0.25s ease;
+    flex-direction: column;
+    padding: max(0.75rem, env(safe-area-inset-top)) 0 max(0.75rem, env(safe-area-inset-bottom));
+    isolation: isolate;
 }
 
 .lightbox[hidden] {
     display: none;
 }
 
-.lightbox.open {
-    opacity: 1;
+/* Backdrop: dark glass tinted with the project's colour; fades as you drag down to close */
+.lightbox::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        radial-gradient(ellipse 80% 60% at 50% 45%, color-mix(in srgb, var(--lb-tint) 38%, transparent), transparent 70%),
+        rgba(6, 6, 12, 0.9);
+    -webkit-backdrop-filter: blur(24px) saturate(1.2);
+    backdrop-filter: blur(24px) saturate(1.2);
+    opacity: 0;
+    transition: opacity 0.35s ease;
 }
 
-.lightbox-figure {
+.lightbox.open::before {
+    opacity: calc(1 - var(--lb-drag) * 0.8);
+}
+
+.lightbox.is-dragging::before {
+    transition: none;
+}
+
+/* Bar, caption and thumbnails slide in after the image */
+.lightbox-bar,
+.lightbox-caption,
+.lightbox-thumbs,
+.lightbox-nav {
+    opacity: 0;
+    transition: opacity 0.3s ease 0.15s, transform 0.3s ease 0.15s;
+}
+
+.lightbox-bar {
+    transform: translateY(-8px);
+}
+
+.lightbox-caption,
+.lightbox-thumbs {
+    transform: translateY(8px);
+}
+
+.lightbox.open .lightbox-bar,
+.lightbox.open .lightbox-caption,
+.lightbox.open .lightbox-thumbs,
+.lightbox.open .lightbox-nav {
+    opacity: calc(1 - var(--lb-drag) * 2);
+    transform: none;
+}
+
+.lightbox-bar {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 0.75rem;
-    max-width: 100%;
-    max-height: 100%;
-    margin: 0;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0 1rem;
 }
 
-.lightbox-img {
-    max-height: calc(100vh - 6rem);
-    max-height: calc(100dvh - 6rem);
-    max-width: min(88vw, 1200px);
-    width: auto;
-    border-radius: 20px;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
-    touch-action: pan-y;
+.lightbox-heading {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.lightbox-title {
+    font-weight: 700;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.lightbox-counter {
+    flex-shrink: 0;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.lightbox-stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+/* Native, scroll-snapping carousel: swipe on touch, trackpad or arrows */
+.lightbox-track {
+    flex: 1;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+    touch-action: pan-x;
+}
+
+.lightbox-track::-webkit-scrollbar {
+    display: none;
+}
+
+.lightbox-slide {
+    flex: 0 0 100%;
+    margin: 0;
+    padding: 1rem clamp(0.75rem, 7vw, 6rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+}
+
+.lightbox-slide img {
+    display: block;
+    max-width: none;
+    border-radius: 18px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
+    transform-origin: top left;
+    transition: transform 0.3s ease;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.lightbox.is-dragging .lightbox-slide img {
+    transition: none;
 }
 
 .lightbox-caption {
-    max-width: min(88vw, 1200px);
+    margin: 0 auto;
+    padding: 0 1rem;
+    max-width: 720px;
+    min-height: 1.4em;
     color: var(--text-secondary);
     font-size: 0.9rem;
     text-align: center;
 }
 
-.lightbox-close,
-.lightbox-nav {
-    width: 48px;
-    height: 48px;
+.lightbox-thumbs {
+    display: flex;
+    justify-content: safe center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    padding: 0.25rem 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.lightbox-thumbs::-webkit-scrollbar {
+    display: none;
+}
+
+.lightbox-thumb {
+    flex-shrink: 0;
+    height: 56px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 10px;
+    background: none;
+    overflow: hidden;
+    cursor: pointer;
+    opacity: 0.45;
+    transform: scale(0.92);
+    transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+}
+
+.lightbox-thumb img {
+    display: block;
+    height: 100%;
+    width: auto;
+}
+
+.lightbox-thumb:hover {
+    opacity: 0.8;
+}
+
+.lightbox-thumb.is-active {
+    opacity: 1;
+    transform: none;
+    border-color: var(--accent);
+}
+
+.lightbox.is-single .lightbox-thumbs,
+.lightbox.is-single .lightbox-nav,
+.lightbox.is-single .lightbox-counter {
+    display: none;
+}
+
+.lightbox-btn {
+    width: 44px;
+    height: 44px;
     flex-shrink: 0;
     border-radius: 50%;
-    border: 1px solid var(--glass-border);
-    background: var(--glass);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.08);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     color: var(--text-primary);
-    font-size: 1.5rem;
+    font-size: 1.4rem;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: background 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
 }
 
-.lightbox-close:hover,
-.lightbox-nav:hover {
-    background: rgba(139, 92, 246, 0.4);
+.lightbox-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.18);
 }
 
-.lightbox-close {
+.lightbox-nav {
     position: absolute;
-    top: 1rem;
+    top: 50%;
+    z-index: 2;
+    margin-top: -22px;
+}
+
+.lightbox-prev {
+    left: 1rem;
+}
+
+.lightbox-next {
     right: 1rem;
+}
+
+.lightbox.open .lightbox-nav:disabled {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Touch screens swipe, so the arrows only get in the way */
+@media (hover: none) {
+    .lightbox-nav {
+        display: none;
+    }
 }
 
 /* Mobile Responsiveness */
@@ -1624,26 +1845,16 @@ a.contact-method-detail:hover {
         text-align: center;
     }
 
-    .lightbox {
-        padding: 4.5rem 0.5rem 5.5rem;
+    .lightbox-slide {
+        padding: 0.75rem;
     }
 
-    .lightbox-nav {
-        position: absolute;
-        bottom: 1.25rem;
+    .lightbox-slide img {
+        border-radius: 14px;
     }
 
-    .lightbox-prev {
-        left: calc(50% - 64px);
-    }
-
-    .lightbox-next {
-        right: calc(50% - 64px);
-    }
-
-    .lightbox-img {
-        max-height: calc(100vh - 13rem);
-        max-height: calc(100dvh - 13rem);
+    .lightbox-thumb {
+        height: 44px;
     }
 
     .cursor, .cursor-follower {
