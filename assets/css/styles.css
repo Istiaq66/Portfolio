@@ -1023,7 +1023,7 @@ nav.scrolled {
     filter: brightness(1.1);
 }
 
-/* Project Screenshots (phone fan) */
+/* Project Screenshots (phone fan; the tilted side screens apply to phone cards only, not wide ones) */
 .project-shots {
     position: relative;
     overflow: hidden;
@@ -1057,31 +1057,31 @@ nav.scrolled {
     z-index: 3;
 }
 
-.project-shots img:nth-of-type(2) {
+.project-shots:not(.project-shots--web) img:nth-of-type(2) {
     top: 44px;
     z-index: 2;
     transform: translateX(-140%) rotate(-8deg);
 }
 
-.project-shots img:nth-of-type(3) {
+.project-shots:not(.project-shots--web) img:nth-of-type(3) {
     top: 44px;
     z-index: 2;
     transform: translateX(40%) rotate(8deg);
 }
 
-.project-shots img:nth-of-type(n + 4) {
+.project-shots:not(.project-shots--web) img:nth-of-type(n + 4) {
     display: none;
 }
 
-.project-card:hover .project-shots img:nth-of-type(1) {
+.project-card:hover .project-shots:not(.project-shots--web) img:nth-of-type(1) {
     transform: translateX(-50%) translateY(-8px);
 }
 
-.project-card:hover .project-shots img:nth-of-type(2) {
+.project-card:hover .project-shots:not(.project-shots--web) img:nth-of-type(2) {
     transform: translateX(-155%) rotate(-11deg);
 }
 
-.project-card:hover .project-shots img:nth-of-type(3) {
+.project-card:hover .project-shots:not(.project-shots--web) img:nth-of-type(3) {
     transform: translateX(55%) rotate(11deg);
 }
 
