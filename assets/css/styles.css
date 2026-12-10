@@ -7,6 +7,7 @@
 
 html {
     background: #0a0a0f;
+    scrollbar-gutter: stable;
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
 }
@@ -1102,7 +1103,7 @@ nav.scrolled {
     position: absolute;
     top: 38px;
     left: calc(7% + 8px);
-    z-index: 4;
+    z-index: 5;
     width: 6px;
     height: 6px;
     border-radius: 50%;
@@ -1134,11 +1135,15 @@ nav.scrolled {
 .project-shots.project-shots--web.is-scrubbable img {
     display: block;
     opacity: 0;
-    transition: transform 0.4s ease, opacity 0.25s ease;
+    z-index: 3;
+    /* the old screen stays until the new one has faded in over it, so the card never blinks */
+    transition: transform 0.4s ease, opacity 0s linear 0.2s;
 }
 
 .project-shots.is-scrubbable img.is-active {
     opacity: 1;
+    z-index: 4;
+    transition: transform 0.4s ease, opacity 0.2s ease;
 }
 
 .project-shots-segments {
@@ -1146,7 +1151,7 @@ nav.scrolled {
     left: 7%;
     right: 7%;
     bottom: 0.6rem;
-    z-index: 4;
+    z-index: 5;
     display: flex;
     gap: 4px;
     pointer-events: none;
@@ -1168,10 +1173,6 @@ nav.scrolled {
     bottom: 1.3rem;
 }
 
-/* The card image hides while its copy flies to or from the viewer */
-.project-shots img.is-flying {
-    visibility: hidden;
-}
 
 .project-card:hover .project-shots--web::before {
     transform: translateY(-8px);
@@ -1181,7 +1182,7 @@ nav.scrolled {
     position: absolute;
     right: 0.75rem;
     bottom: 0.75rem;
-    z-index: 4;
+    z-index: 5;
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
@@ -1554,103 +1555,78 @@ a.contact-method-detail:hover {
     transform: translateY(-3px);
 }
 
-/* Screenshot viewer */
+/* Project spotlight (screenshot viewer) */
 .lightbox {
     --lb-tint: #8b5cf6;
     --lb-drag: 0;
+    --lb-ease: cubic-bezier(0.22, 1, 0.36, 1);
     position: fixed;
     inset: 0;
     z-index: 10001;
-    display: flex;
-    flex-direction: column;
-    padding: max(0.75rem, env(safe-area-inset-top)) 0 max(0.75rem, env(safe-area-inset-bottom));
-    isolation: isolate;
+    display: grid;
+    place-items: center;
+    padding: clamp(0.75rem, 3vw, 2.5rem);
 }
 
 .lightbox[hidden] {
     display: none;
 }
 
-/* Backdrop: dark glass tinted with the project's colour; fades as you drag down to close */
+/* Dim, blurred page behind the panel */
 .lightbox::before {
     content: '';
     position: absolute;
     inset: 0;
-    z-index: -1;
-    background:
-        radial-gradient(ellipse 80% 60% at 50% 45%, color-mix(in srgb, var(--lb-tint) 38%, transparent), transparent 70%),
-        rgba(6, 6, 12, 0.9);
-    -webkit-backdrop-filter: blur(24px) saturate(1.2);
-    backdrop-filter: blur(24px) saturate(1.2);
+    background: rgba(5, 5, 10, 0.72);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
     opacity: 0;
-    transition: opacity 0.35s ease;
+    transition: opacity 0.28s ease;
 }
 
 .lightbox.open::before {
-    opacity: calc(1 - var(--lb-drag) * 0.8);
+    opacity: calc(1 - var(--lb-drag));
 }
 
-.lightbox.is-dragging::before {
+.lightbox-panel {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    width: min(1200px, 100%);
+    height: min(780px, 100%);
+    border-radius: 28px;
+    overflow: hidden;
+    background: #11111b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 40px 120px rgba(0, 0, 0, 0.6);
+    opacity: 0;
+    transform: translateY(28px) scale(0.97);
+    transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+.lightbox.open .lightbox-panel {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.35s ease, transform 0.55s var(--lb-ease);
+}
+
+.lightbox.is-dragging .lightbox-panel {
     transition: none;
 }
 
-/* Bar, caption and thumbnails slide in after the image */
-.lightbox-bar,
-.lightbox-caption,
-.lightbox-thumbs,
-.lightbox-nav {
-    opacity: 0;
-    transition: opacity 0.3s ease 0.15s, transform 0.3s ease 0.15s;
+.lightbox-handle {
+    display: none;
 }
 
-.lightbox-bar {
-    transform: translateY(-8px);
-}
-
-.lightbox-caption,
-.lightbox-thumbs {
-    transform: translateY(8px);
-}
-
-.lightbox.open .lightbox-bar,
-.lightbox.open .lightbox-caption,
-.lightbox.open .lightbox-thumbs,
-.lightbox.open .lightbox-nav {
-    opacity: calc(1 - var(--lb-drag) * 2);
-    transform: none;
-}
-
-.lightbox-bar {
+/* Left: screenshots on the project's own colour */
+.lightbox-media {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0 1rem;
-}
-
-.lightbox-heading {
-    display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
+    flex-direction: column;
     min-width: 0;
-}
-
-.lightbox-title {
-    font-weight: 700;
-    color: var(--text-primary);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.lightbox-counter {
-    flex-shrink: 0;
-    padding: 0.15rem 0.6rem;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--text-secondary);
-    font-size: 0.8rem;
-    font-variant-numeric: tabular-nums;
+    min-height: 0;
+    background:
+        radial-gradient(ellipse 90% 70% at 50% 40%, color-mix(in srgb, var(--lb-tint) 55%, transparent), transparent 75%),
+        linear-gradient(160deg, color-mix(in srgb, var(--lb-tint) 35%, #0a0a0f), #0a0a0f);
 }
 
 .lightbox-stage {
@@ -1660,7 +1636,7 @@ a.contact-method-detail:hover {
     display: flex;
 }
 
-/* Native, scroll-snapping carousel: swipe on touch, trackpad or arrows */
+/* Native, scroll-snapping carousel: swipe on touch or trackpad, or use the arrows */
 .lightbox-track {
     flex: 1;
     display: flex;
@@ -1678,8 +1654,10 @@ a.contact-method-detail:hover {
 
 .lightbox-slide {
     flex: 0 0 100%;
+    min-width: 0; /* never wider than the track, whatever the image size */
+    overflow: hidden;
     margin: 0;
-    padding: 1rem clamp(0.75rem, 7vw, 6rem);
+    padding: 2rem 4.5rem 1rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1690,34 +1668,17 @@ a.contact-method-detail:hover {
 .lightbox-slide img {
     display: block;
     max-width: none;
-    border-radius: 18px;
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
-    transform-origin: top left;
-    transition: transform 0.3s ease;
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08);
     user-select: none;
     -webkit-user-drag: none;
-}
-
-.lightbox.is-dragging .lightbox-slide img {
-    transition: none;
-}
-
-.lightbox-caption {
-    margin: 0 auto;
-    padding: 0 1rem;
-    max-width: 720px;
-    min-height: 1.4em;
-    color: var(--text-secondary);
-    font-size: 0.9rem;
-    text-align: center;
 }
 
 .lightbox-thumbs {
     display: flex;
     justify-content: safe center;
     gap: 0.5rem;
-    margin-top: 0.75rem;
-    padding: 0.25rem 1rem;
+    padding: 0.75rem 1rem 1.25rem;
     overflow-x: auto;
     scrollbar-width: none;
 }
@@ -1728,16 +1689,15 @@ a.contact-method-detail:hover {
 
 .lightbox-thumb {
     flex-shrink: 0;
-    height: 56px;
+    height: 52px;
     padding: 0;
     border: 2px solid transparent;
     border-radius: 10px;
     background: none;
     overflow: hidden;
     cursor: pointer;
-    opacity: 0.45;
-    transform: scale(0.92);
-    transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.25s ease;
+    opacity: 0.5;
+    transition: opacity 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .lightbox-thumb img {
@@ -1747,13 +1707,78 @@ a.contact-method-detail:hover {
 }
 
 .lightbox-thumb:hover {
-    opacity: 0.8;
+    opacity: 0.85;
 }
 
 .lightbox-thumb.is-active {
     opacity: 1;
-    transform: none;
-    border-color: var(--accent);
+    border-color: #fff;
+    transform: translateY(-2px);
+}
+
+/* Right: project details */
+.lightbox-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: 0;
+    padding: 2rem 1.75rem 1.75rem;
+    overflow-y: auto;
+    border-left: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.lightbox-counter {
+    align-self: flex-start;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--lb-tint) 30%, rgba(255, 255, 255, 0.06));
+    color: var(--text-primary);
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.lightbox-title {
+    margin: 0;
+    padding-right: 2.5rem;
+    font-size: 1.6rem;
+    line-height: 1.2;
+    color: var(--text-primary);
+}
+
+.lightbox-caption {
+    margin: 0;
+    padding: 0.85rem 1rem;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.lightbox-details {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.lightbox-details .project-badge,
+.lightbox-details .project-description,
+.lightbox-details .project-tech {
+    margin: 0;
+}
+
+.lightbox-details .project-badge {
+    align-self: flex-start;
+}
+
+.lightbox-details .project-description {
+    font-size: 0.9rem;
+}
+
+.lightbox-details .project-links {
+    margin-top: auto;
+    padding-top: 0.5rem;
 }
 
 .lightbox.is-single .lightbox-thumbs,
@@ -1763,32 +1788,40 @@ a.contact-method-detail:hover {
 }
 
 .lightbox-btn {
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     flex-shrink: 0;
     border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(10, 10, 15, 0.45);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
     color: var(--text-primary);
-    font-size: 1.4rem;
+    font-size: 1.3rem;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: background 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
+    transition: background 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
 .lightbox-btn:hover:not(:disabled) {
     background: rgba(255, 255, 255, 0.18);
+    transform: scale(1.06);
+}
+
+.lightbox-close {
+    position: absolute;
+    top: 1.25rem;
+    right: 1.25rem;
+    z-index: 3;
 }
 
 .lightbox-nav {
     position: absolute;
     top: 50%;
     z-index: 2;
-    margin-top: -22px;
+    margin-top: -20px;
 }
 
 .lightbox-prev {
@@ -1799,7 +1832,7 @@ a.contact-method-detail:hover {
     right: 1rem;
 }
 
-.lightbox.open .lightbox-nav:disabled {
+.lightbox-nav:disabled {
     opacity: 0;
     pointer-events: none;
 }
@@ -1808,6 +1841,93 @@ a.contact-method-detail:hover {
 @media (hover: none) {
     .lightbox-nav {
         display: none;
+    }
+}
+
+/* Tablets and phones: a bottom sheet with the details under the screenshots */
+@media (max-width: 900px) {
+    .lightbox {
+        place-items: end center;
+        padding: 0;
+    }
+
+    .lightbox-panel {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(0, 1fr) auto;
+        width: 100%;
+        height: calc(100dvh - 2.5rem);
+        border-radius: 24px 24px 0 0;
+        border-bottom: none;
+        transform: translateY(100%);
+    }
+
+    .lightbox.open .lightbox-panel {
+        transition: opacity 0.2s ease, transform 0.5s var(--lb-ease);
+    }
+
+    .lightbox-handle {
+        display: block;
+        position: absolute;
+        top: 8px;
+        left: 50%;
+        z-index: 3;
+        width: 40px;
+        height: 5px;
+        margin-left: -20px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.35);
+    }
+
+    .lightbox-close {
+        top: 0.85rem;
+        right: 0.85rem;
+    }
+
+    .lightbox-slide {
+        padding: 2.75rem 0.75rem 0.5rem;
+    }
+
+    .lightbox-slide img {
+        border-radius: 14px;
+    }
+
+    .lightbox-thumbs {
+        padding: 0.5rem 1rem 0.75rem;
+    }
+
+    .lightbox-thumb {
+        height: 44px;
+    }
+
+    .lightbox-info {
+        max-height: 38dvh;
+        gap: 0.75rem;
+        padding: 1rem 1.25rem max(1.25rem, env(safe-area-inset-bottom));
+        border-left: none;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .lightbox-title {
+        font-size: 1.25rem;
+        padding-right: 0;
+    }
+
+    .lightbox-info .lightbox-counter {
+        display: none;
+    }
+
+    .lightbox-caption {
+        padding: 0;
+        background: none;
+        color: var(--text-secondary);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .lightbox-panel,
+    .lightbox.open .lightbox-panel {
+        transform: none;
+        transition: opacity 0.2s ease;
     }
 }
 
@@ -1845,17 +1965,6 @@ a.contact-method-detail:hover {
         text-align: center;
     }
 
-    .lightbox-slide {
-        padding: 0.75rem;
-    }
-
-    .lightbox-slide img {
-        border-radius: 14px;
-    }
-
-    .lightbox-thumb {
-        height: 44px;
-    }
 
     .cursor, .cursor-follower {
         display: none;

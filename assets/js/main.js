@@ -387,26 +387,27 @@ function animateCounter(element, start, end, duration, hasPlus = false, hasPerce
     window.requestAnimationFrame(step);
 }
 
-// Project screenshots: scrub on the card, then a full-screen viewer
-// that grows out of the card image and flies back into it on close.
+// Project screenshots: hover a wide card to flip through its screens,
+// click any card to open the project spotlight (carousel + project details).
 const lightbox = document.getElementById('lightbox');
+const lbPanel = lightbox.querySelector('.lightbox-panel');
 const lbTrack = lightbox.querySelector('.lightbox-track');
 const lbThumbs = lightbox.querySelector('.lightbox-thumbs');
 const lbCaption = lightbox.querySelector('.lightbox-caption');
 const lbCounter = lightbox.querySelector('.lightbox-counter');
 const lbTitle = lightbox.querySelector('.lightbox-title');
+const lbDetails = lightbox.querySelector('.lightbox-details');
 const lbPrev = lightbox.querySelector('.lightbox-prev');
 const lbNext = lightbox.querySelector('.lightbox-next');
-const FLY = { duration: 460, easing: 'cubic-bezier(0.2, 0.9, 0.2, 1)' };
+const LB_CLOSE_MS = 280; // matches the panel's closing transition in styles.css
 
-let lbSource = null;   // the card's .project-shots button
 let lbImages = [];     // the card's <img> elements, in order
 let lbSlides = [];     // the <img> elements inside the viewer
 let lbIndex = 0;
 let lbClosing = false;
 let lastFocused = null;
 
-// Card: moving the mouse across a wide card scrubs through its screens
+// Card: moving the mouse across a wide card flips through its screens
 document.querySelectorAll('.project-shots--web').forEach(shots => {
     const images = [...shots.querySelectorAll('img')];
     if (images.length < 2) return;
@@ -423,7 +424,6 @@ document.querySelectorAll('.project-shots--web').forEach(shots => {
         [...bar.children].forEach((seg, n) => seg.classList.toggle('is-active', n === i));
     };
     show(0);
-    shots.showShot = show; // the viewer calls this on close, so the card shows the screen you were on
     shots.addEventListener('pointermove', (e) => {
         if (e.pointerType !== 'mouse') return;
         const rect = shots.getBoundingClientRect();
@@ -433,31 +433,27 @@ document.querySelectorAll('.project-shots--web').forEach(shots => {
     shots.addEventListener('pointerleave', () => show(0));
 });
 
-// The card image a slide belongs to, if it's showing on the card right now
-function visibleCardImage(index) {
-    const img = lbImages[index];
-    if (!img || !lbSource) return null;
-    if (getComputedStyle(img).display === 'none') return null;
-    if (lbSource.classList.contains('is-scrubbable') && !img.classList.contains('is-active')) return null;
-    const rect = img.getBoundingClientRect();
-    const inView = rect.bottom > 0 && rect.top < window.innerHeight && rect.width > 0;
-    return inView ? img : null;
-}
-
-// Animate `el` from the rect of `from` to where it sits now (or back again)
-function fly(el, from, reverse = false) {
-    const a = from.getBoundingClientRect();
-    const b = el.getBoundingClientRect();
-    if (!a.width || !b.width) return null;
-    const start = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
-    const frames = [{ transform: start, borderRadius: '14px' }, { transform: 'none' }];
-    return el.animate(reverse ? frames.reverse() : frames, { ...FLY, fill: reverse ? 'forwards' : 'none' });
+// Size every screenshot to fit its slide. Explicit sizes keep it steady when the
+// full-resolution image replaces the thumbnail.
+function layoutSlides() {
+    lbSlides.forEach(img => {
+        const slide = img.parentElement;
+        const style = getComputedStyle(slide);
+        // Measure the track, not the slide: the slide's size can follow the image's
+        const boxW = lbTrack.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const boxH = lbTrack.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+        const ratio = img.width / img.height || 16 / 9;
+        const w = Math.max(0, Math.min(boxW, boxH * ratio));
+        img.style.width = `${Math.round(w)}px`;
+        img.style.height = `${Math.round(w / ratio)}px`;
+    });
 }
 
 function updateLightbox() {
     const total = lbSlides.length;
     lbCounter.textContent = `${lbIndex + 1} / ${total}`;
     lbCaption.textContent = lbImages[lbIndex]?.alt || '';
+    lbCaption.animate?.([{ opacity: 0.2 }, { opacity: 1 }], { duration: 250 });
     lbPrev.disabled = lbIndex === 0;
     lbNext.disabled = lbIndex === total - 1;
     [...lbThumbs.children].forEach((thumb, n) => {
@@ -468,35 +464,20 @@ function updateLightbox() {
     });
 }
 
-// Size every screenshot to fit its slide. Explicit sizes keep it steady when the
-// full-resolution image replaces the thumbnail, and give the fly animation a real target.
-function layoutSlides() {
-    lbSlides.forEach(img => {
-        const slide = img.parentElement;
-        const style = getComputedStyle(slide);
-        const boxW = slide.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
-        const boxH = slide.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-        const ratio = img.width / img.height || 16 / 9;
-        const w = Math.min(boxW, boxH * ratio);
-        img.style.width = `${Math.round(w)}px`;
-        img.style.height = `${Math.round(w / ratio)}px`;
-    });
-}
-
 function goTo(index, smooth = !prefersReducedMotion) {
     lbIndex = Math.max(0, Math.min(lbSlides.length - 1, index));
     lbTrack.scrollTo({ left: lbIndex * lbTrack.clientWidth, behavior: smooth ? 'smooth' : 'auto' });
     updateLightbox();
 }
 
-function buildLightbox() {
+function buildSlides() {
     lbTrack.replaceChildren();
     lbThumbs.replaceChildren();
     lbSlides = lbImages.map((img, n) => {
         const slide = document.createElement('figure');
         slide.className = 'lightbox-slide';
         const full = document.createElement('img');
-        // Same size attributes as the card image, so the layout is known before it loads
+        // Same proportions as the card image, so the layout is known before it loads
         full.width = img.naturalWidth || img.width;
         full.height = img.naturalHeight || img.height;
         full.alt = img.alt;
@@ -526,62 +507,50 @@ function buildLightbox() {
     lightbox.classList.toggle('is-single', lbSlides.length < 2);
 }
 
+// Copy the card's own description, badge, tags and links into the side panel
+function buildDetails(card) {
+    lbTitle.textContent = card?.querySelector('.project-title')?.textContent.trim() || '';
+    lbDetails.replaceChildren();
+    if (!card) return;
+    ['.project-badge', '.project-description', '.project-tech', '.project-links'].forEach(selector => {
+        const el = card.querySelector(selector);
+        if (el) lbDetails.append(el.cloneNode(true));
+    });
+}
+
 function openLightbox(shots, index = 0) {
-    lbSource = shots;
     lbImages = [...shots.querySelectorAll('img')];
-    lbIndex = index;
     lbClosing = false;
     lastFocused = document.activeElement;
 
     const tint = getComputedStyle(shots).getPropertyValue('--shots-bg').trim();
     lightbox.style.setProperty('--lb-tint', tint || '#8b5cf6');
-    lbTitle.textContent = shots.closest('.project-card')?.querySelector('.project-title')?.textContent || '';
-    buildLightbox();
+    buildDetails(shots.closest('.project-card'));
+    buildSlides();
 
     lightbox.hidden = false;
     document.body.classList.add('no-scroll');
     layoutSlides();
     goTo(index, false);
-    requestAnimationFrame(() => lightbox.classList.add('open'));
+    // Next frame, so the panel animates in from its closed state
+    requestAnimationFrame(() => requestAnimationFrame(() => lightbox.classList.add('open')));
     lightbox.querySelector('.lightbox-close').focus({ preventScroll: true });
-
-    const from = visibleCardImage(index);
-    if (from && !prefersReducedMotion) {
-        from.classList.add('is-flying');
-        const anim = fly(lbSlides[index], from);
-        const done = () => from.classList.remove('is-flying');
-        if (anim) anim.onfinish = anim.oncancel = done; else done();
-    }
 }
 
 function closeLightbox() {
     if (lbClosing || lightbox.hidden) return;
     lbClosing = true;
-    const slide = lbSlides[lbIndex];
-    lbSource?.showShot?.(lbIndex);
-    const to = visibleCardImage(lbIndex);
-    lightbox.classList.remove('open');
+    lightbox.classList.remove('open', 'is-dragging');
+    lbPanel.style.transform = '';
+    lightbox.style.removeProperty('--lb-drag');
     document.body.classList.remove('no-scroll');
-
-    const finish = () => {
+    setTimeout(() => {
         lightbox.hidden = true;
-        lightbox.classList.remove('is-dragging');
-        lightbox.style.removeProperty('--lb-drag');
-        lbImages.forEach(img => img.classList.remove('is-flying'));
         lbTrack.replaceChildren();
         lbThumbs.replaceChildren();
+        lbDetails.replaceChildren();
         if (lastFocused) lastFocused.focus({ preventScroll: true });
-    };
-
-    if (prefersReducedMotion || !slide) return setTimeout(finish, 200);
-    if (to) {
-        to.classList.add('is-flying');
-        slide.style.transform = '';
-        const anim = fly(slide, to, true);
-        if (anim) { anim.onfinish = finish; return; }
-    }
-    slide.animate([{ opacity: 1 }, { opacity: 0, transform: 'scale(0.92)' }], { duration: 220, fill: 'forwards' })
-        .onfinish = finish;
+    }, prefersReducedMotion ? 0 : LB_CLOSE_MS);
 }
 
 document.querySelectorAll('.project-shots').forEach(shots => {
@@ -596,27 +565,32 @@ document.querySelectorAll('.project-shots').forEach(shots => {
 lightbox.querySelector('.lightbox-close').addEventListener('click', closeLightbox);
 lbPrev.addEventListener('click', () => goTo(lbIndex - 1));
 lbNext.addEventListener('click', () => goTo(lbIndex + 1));
-// Click the empty space around a screenshot to close
+// Click outside the panel to close
 lightbox.addEventListener('click', (e) => {
-    if (e.target.classList.contains('lightbox-slide') || e.target === lightbox) closeLightbox();
+    if (e.target === lightbox) closeLightbox();
 });
 
 // Native swipe: the track scroll-snaps, so just follow where it lands
 let scrollTimer = null;
+let resizeTimer = null;
 lbTrack.addEventListener('scroll', () => {
     clearTimeout(scrollTimer);
     scrollTimer = setTimeout(() => {
+        if (resizeTimer) return; // a resize moves the scroll position; it isn't a swipe
         const i = Math.round(lbTrack.scrollLeft / lbTrack.clientWidth);
         if (i !== lbIndex && !lbClosing) { lbIndex = i; updateLightbox(); }
     }, 60);
 }, { passive: true });
+// Window resized or phone rotated: stay on the same screenshot
 window.addEventListener('resize', () => {
     if (lightbox.hidden) return;
+    clearTimeout(resizeTimer);
     layoutSlides();
     goTo(lbIndex, false);
+    resizeTimer = setTimeout(() => { resizeTimer = null; goTo(lbIndex, false); }, 150);
 });
 
-// Phones: drag a screenshot down to close it
+// Phones: drag the sheet down by its media area to close it
 let drag = null;
 lbTrack.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1) return;
@@ -630,17 +604,17 @@ lbTrack.addEventListener('touchmove', (e) => {
     if (!drag.vertical) return;
     const dy = Math.max(0, drag.dy);
     lightbox.classList.add('is-dragging');
-    lightbox.style.setProperty('--lb-drag', Math.min(dy / 300, 1));
-    lbSlides[lbIndex].style.transform = `translateY(${dy}px) scale(${1 - Math.min(dy / 1500, 0.15)})`;
+    lightbox.style.setProperty('--lb-drag', Math.min(dy / 400, 1));
+    lbPanel.style.transform = `translateY(${dy}px)`;
 }, { passive: true });
 lbTrack.addEventListener('touchend', () => {
     if (!drag) return;
-    const shouldClose = drag.vertical && drag.dy > 110;
+    const shouldClose = drag.vertical && drag.dy > 120;
     drag = null;
     lightbox.classList.remove('is-dragging');
     if (shouldClose) return closeLightbox();
     lightbox.style.removeProperty('--lb-drag');
-    lbSlides[lbIndex].style.transform = '';
+    lbPanel.style.transform = '';
 });
 
 // Keyboard Navigation
