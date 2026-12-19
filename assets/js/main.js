@@ -122,6 +122,8 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
                 behavior: prefersReducedMotion ? 'auto' : 'smooth',
                 block: 'start'
             });
+            // keyboard focus follows the jump (the skip link), not just the scroll
+            if (target.hasAttribute('tabindex')) target.focus({ preventScroll: true });
         }
     });
 });
@@ -647,13 +649,6 @@ document.addEventListener('keydown', (e) => {
 document.getElementById('resume-download').addEventListener('click', () => {
     showNotification('Resume download started! 📄✨', 'success');
 
-    // Optional: Analytics event
-    if (typeof gtag !== 'undefined') {
-        gtag('event', 'download', {
-            'event_category': 'Resume',
-            'event_label': 'Istiaq Ahmed Resume'
-        });
-    }
 });
 
 // Add contact form validation feedback

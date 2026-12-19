@@ -1,0 +1,3 @@
+# Netlify redirects: https://docs.netlify.com/routing/redirects/
+# The repo root is the published folder; keep repo-only files off the site.
+/README.md  /404  404!
